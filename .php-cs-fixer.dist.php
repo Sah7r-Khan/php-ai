@@ -11,6 +11,7 @@ $finder = (new PhpCsFixer\Finder())
     ->exclude('vendor');
 
 return (new PhpCsFixer\Config())
+    ->setUnsupportedPhpVersionAllowed(true)
     ->setRules([
         '@PSR2' => true,
         '@PSR12:risky' => true,
