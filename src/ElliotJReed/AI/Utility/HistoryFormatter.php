@@ -12,46 +12,42 @@ final class HistoryFormatter
 {
     public static function toArray(Content $requestContent): array
     {
-        if (ContentType::TEXT === $requestContent->getType()) {
-            return [
+        return match ($requestContent->getType()) {
+            ContentType::TEXT => [
                 'type' => $requestContent->getType(),
                 'text' => $requestContent->getText()
-            ];
-        }
-
-        if (ContentType::IMAGE === $requestContent->getType()) {
-            if (ImageSourceType::BASE64 === $requestContent->getSource()->getType()) {
-                return [
-                    'type' => $requestContent->getType(),
-                    'source' => [
-                        'type' => $requestContent->getSource()->getType()->value,
-                        'media_type' => $requestContent->getSource()->getMediaType()->value,
-                        'data' => $requestContent->getSource()->getData()
-                    ]
-                ];
-            }
-
-            if (ImageSourceType::URL === $requestContent->getSource()->getType()) {
-                return [
-                    'type' => $requestContent->getType(),
-                    'source' => [
-                        'type' => $requestContent->getSource()->getType()->value,
-                        'url' => $requestContent->getSource()->getUrl()
-                    ]
-                ];
-            }
-        }
-
-        if (ContentType::IMAGE_URL === $requestContent->getType()) {
-            return [
+            ],
+            ContentType::IMAGE => self::imageToArray($requestContent),
+            ContentType::IMAGE_URL => [
                 'type' => $requestContent->getType(),
                 'image_url' => [
                     'url' => $requestContent->getSource()->getImageUrl()->getUrl(),
                     'detail' => $requestContent->getSource()->getImageUrl()->getDetail()->value
                 ]
-            ];
-        }
+            ]
+        };
+    }
 
-        return [];
+    private static function imageToArray(Content $requestContent): array
+    {
+        $source = $requestContent->getSource();
+
+        return match ($source->getType()) {
+            ImageSourceType::BASE64 => [
+                'type' => $requestContent->getType(),
+                'source' => [
+                    'type' => $source->getType()->value,
+                    'media_type' => $source->getMediaType()->value,
+                    'data' => $source->getData()
+                ]
+            ],
+            ImageSourceType::URL => [
+                'type' => $requestContent->getType(),
+                'source' => [
+                    'type' => $source->getType()->value,
+                    'url' => $source->getUrl()
+                ]
+            ]
+        };
     }
 }
